@@ -176,7 +176,7 @@ export function EvolutionChart({ history }: { history: History }) {
         </div>
       </div>
 
-      <div role="img" aria-label={summary} className="h-[300px] w-full md:h-[340px]">
+      <div role="img" aria-label={summary} className="h-[300px] w-full overflow-x-clip md:h-[340px]">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height: 300 }}>
           <LineChart data={data} margin={{ top: 12, right: mode === "positions" ? (narrow ? 48 : 58) : 16, bottom: 4, left: -12 }} accessibilityLayer={false}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" strokeDasharray="3 4" />
