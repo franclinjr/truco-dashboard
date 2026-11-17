@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* Tokens do protótipo "baralho minimalista" (Dashboard Truco). */
+@theme {
+  --color-paper: #fafaf8;
+  --color-surface: #ffffff;
+  --color-line: #e7e7e3;
+  --color-line-strong: #d9d9d4;
+  --color-ink: #111111;
+  --color-espadas: #16181d;
+  --color-mute: #6b6b66;
+  --color-faint: #74746e;
+  --color-felt: #1f5c46;
+  --color-felt-dark: #174a38;
+  --color-felt-tint: #e7f0eb;
+  --color-gold: #f3c969;
+  --color-gold-dark: #b8891f;
+  --color-gold-ink: #2a1f05;
+  --color-gold-tint: #fbf4e2;
+  --color-copas: #c8372d;
+  --color-copas-dark: #a62d24;
+  --color-copas-tint: #fbecea;
+
+  --font-sans: var(--font-open-sans), system-ui, sans-serif;
+
+  --animate-rise: rise 0.45s ease-out both;
+  --animate-bob: bob 7s ease-in-out infinite;
+  --animate-live: live 1.8s ease-out infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes live {
+    0% { box-shadow: 0 0 0 0 rgb(200 55 45 / 0.55); }
+    70% { box-shadow: 0 0 0 9px rgb(200 55 45 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(200 55 45 / 0); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Sem o atraso de 300 ms do toque duplo (zoom) nos controles. */
+  a, button, summary, label, input, select, textarea {
+    touch-action: manipulation;
+  }
+  body {
+    @apply bg-paper text-ink font-sans font-normal antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-felt;
+  }
+}
+
+@utility felt {
+  background-color: var(--color-felt);
+  background-image:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.045) 0 2px, transparent 2px 16px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.045) 0 2px, transparent 2px 16px);
+}
+
+/* Toasts (sonner) com as cores e a fonte do sistema. */
+[data-sonner-toaster] {
+  --width: 380px;
+  --border-radius: 14px;
+  --success-bg: var(--color-felt-tint);
+  --success-border: #bcd6c8;
+  --success-text: var(--color-felt-dark);
+  --error-bg: var(--color-copas-tint);
+  --error-border: #ebc2bd;
+  --error-text: var(--color-copas-dark);
+  font-family: var(--font-sans) !important;
+}
+[data-sonner-toast] {
+  font-size: 15px !important;
+  font-weight: 500;
+  min-height: 52px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.12) !important;
+}
+
+@utility label-caps {
+  @apply text-[13px] font-bold uppercase tracking-[0.12em] text-[#4a4a46];
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

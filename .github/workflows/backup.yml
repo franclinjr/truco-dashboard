@@ -1,0 +1,33 @@
+name: Backup do banco
+
+# O Supabase Free não tem backup baixável. Este job tira um pg_dump toda segunda-feira
+# e guarda por 30 dias como artefato. Use um repositório PRIVADO: o dump tem os dados do campeonato.
+on:
+  schedule:
+    - cron: "0 9 * * 1" # segunda, 06h em Brasília
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Instalar o cliente do Postgres 17
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+      - name: pg_dump
+        env:
+          # Secret BACKUP_DATABASE_URL: string "Session pooler" (porta 5432) do Supabase.
+          # O Transaction pooler (6543) não serve para pg_dump.
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          test -n "$BACKUP_DATABASE_URL" || { echo "Falta o secret BACKUP_DATABASE_URL"; exit 1; }
+          /usr/lib/postgresql/17/bin/pg_dump "$BACKUP_DATABASE_URL" --schema=public --no-owner --no-privileges --format=custom --file="truco-$(date +%F).dump"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-truco
+          path: "*.dump"
+          retention-days: 30
+          if-no-files-found: error
