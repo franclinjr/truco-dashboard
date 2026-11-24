@@ -35,8 +35,8 @@ Web app mobile first para o campeonato anual de truco da firma: placar ao vivo Z
 
 1. `add_point(match_id, side, tap_id)`: trava a linha, soma 1, grava evento, encerra em 12. Idempotente por `tap_id`. (O app grava só ao fechar, via `set_score`; ver Estado atual.)
 2. Partida encerrada não aceita pontos.
-3. `set_score(match_id, us, them)`: 0–12 por lado, recusa 12×12; com 12 encerra; sem 12 reabre e sai do ranking.
-4. Partida já jogada entra encerrada e exige exatamente um lado com 12.
+3. `set_score(match_id, us, them)`: 0 até `least(30, alvo+12)` por lado (a mão passa do alvo: 11 + truco de 3 = 14, e todos os pontos contam); recusa os dois lados com 12 ou mais; com 12 ou mais encerra; sem ninguém lá reabre e sai do ranking (migração `20261124000000_score_over_target.sql`).
+4. Partida já jogada entra encerrada e exige exatamente um lado com 12 ou mais (ex.: 14 × 9).
 5. Zap e Copas (`us` e `them` no banco) com `team_size` jogadores cada, sem repetir, todos ativos.
 5a. Teto de jogadores: no máximo `2 × team_size` ativos (trigger `enforce_player_cap`, migração `20261117000300_player_cap.sql`), igual ao mínimo para formar os dois times. Para trocar alguém, desativa-se um jogador e adiciona-se outro.
 6. Ranking: vitórias × points_per_win; depois aproveitamento. Não há outro critério de desempate: quem empata nos dois divide a posição (o nome só define a ordem de exibição). A view `standings` do banco ainda usa `row_number` com nome; o app calcula o ranking em `computeStandings`.
@@ -49,7 +49,7 @@ Web app mobile first para o campeonato anual de truco da firma: placar ao vivo Z
 - Verde mesa #1F5C46 (primário, textura de costas de carta), dourado #F3C969 (líder, CTA), vermelho copas #C8372D (time Copas, rebaixamento)
 - Fonte Open Sans (variável, pesos 300–800; texto corrido em 400, rótulos em 500, destaques em 600; nada abaixo de 400), servida pelo próprio app via `@fontsource-variable/open-sans`
 - Voz do app: a conta é de um **organizador**, não de um jogador. Os times se chamam Zap e Copas em toda a interface ("Nós" e "Eles" não aparecem).
-- Placar: Zap = ♣ (4, zap) preto; Copas = ♥ (7, copas) vermelho; a manilha é o botão de +1 com um "+" branco; "Editar placar" abre sheet
+- Placar: Zap = ♣ (4, zap) preto; Copas = ♥ (7, copas) vermelho; a manilha é o botão de + (mostra +3/+6/+9/+12 quando há truco); botão Truco sobe a mão 1→3→6→9→12, Correr volta ao valor anterior, "− 1" por time corrige o placar (não há mais sheet de edição); vibração e som a cada toque
 - Capa do campeonato: a cor vem do slug (`coverFor` em `src/lib/cover.ts`) e vale igual na lista e na página do campeonato.
 - Mobile first a partir de 390 px; abas sempre visíveis, sem menu hambúrguer
 - Animações discretas e `prefers-reduced-motion` respeitado

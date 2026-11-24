@@ -1,5 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { addPoint, finishedScore, handOfEleven, newScore, ScoreError, setScore } from "./score";
+import { addPoint, addPoints, finishedScore, handOfEleven, newScore, raiseStake, runStake, ScoreError, setScore } from "./score";
+
+describe("truco: valor da mão", () => {
+  it("sobe 1 → 3 → 6 → 9 → 12 e para no máximo", () => {
+    expect(raiseStake(1)).toBe(3);
+    expect(raiseStake(3)).toBe(6);
+    expect(raiseStake(6)).toBe(9);
+    expect(raiseStake(9)).toBe(12);
+    expect(raiseStake(12)).toBeNull();
+  });
+
+  it("correr volta ao valor anterior; na mão simples não há o que correr", () => {
+    expect(runStake(12)).toBe(9);
+    expect(runStake(3)).toBe(1);
+    expect(runStake(1)).toBeNull();
+  });
+
+  it("addPoints soma o valor da mão, mesmo passando do alvo", () => {
+    expect(addPoints(newScore(), "us", 3)).toMatchObject({ us: 3, them: 0, status: "em_andamento" });
+    expect(addPoints(setScore(10, 4), "us", 6)).toEqual({ us: 16, them: 4, status: "encerrada", winner: "us" }); // passa do alvo e os pontos contam
+    expect(addPoints(setScore(11, 4), "us", 3)).toEqual({ us: 14, them: 4, status: "encerrada", winner: "us" });
+    expect(() => addPoints(setScore(12, 4), "them", 3)).toThrowError(ScoreError);
+  });
+});
 
 describe("addPoint", () => {
   it("soma um ponto por toque, no lado certo", () => {
@@ -33,18 +56,21 @@ describe("setScore (editar placar)", () => {
     expect(setScore(11, 9)).toMatchObject({ status: "em_andamento", winner: null });
   });
 
-  it("recusa 12 × 12 e valores fora de 0..12", () => {
+  it("aceita placar acima do alvo; recusa os dois times com 12 ou mais e valores fora do teto", () => {
+    expect(setScore(14, 9)).toEqual({ us: 14, them: 9, status: "encerrada", winner: "us" });
     expect(() => setScore(12, 12)).toThrowError(/Só um time/);
+    expect(() => setScore(14, 13)).toThrowError(/Só um time/);
     expect(() => setScore(-1, 3)).toThrowError(ScoreError);
-    expect(() => setScore(13, 3)).toThrowError(ScoreError);
+    expect(() => setScore(25, 3)).toThrowError(ScoreError);
     expect(() => setScore(1.5, 3)).toThrowError(ScoreError);
   });
 });
 
 describe("finishedScore (partida já jogada)", () => {
-  it("exige exatamente um lado com 12", () => {
+  it("exige um lado com 12 ou mais", () => {
     expect(finishedScore(12, 4)).toMatchObject({ winner: "us", status: "encerrada" });
-    expect(() => finishedScore(10, 4)).toThrowError(/exatamente 12/);
+    expect(finishedScore(4, 15)).toMatchObject({ winner: "them", status: "encerrada" });
+    expect(() => finishedScore(10, 4)).toThrowError(/12 ou mais/);
   });
 });
 

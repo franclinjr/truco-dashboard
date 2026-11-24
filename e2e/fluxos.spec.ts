@@ -370,7 +370,7 @@ test("mão de onze aparece no topo e não desalinha os dois lados do placar", as
   for (let i = 0; i < 20 && (await placarZap.innerText()) === "0"; i++) await mais.click();
   while (Number(await placarZap.innerText()) < 11) await mais.click();
 
-  const aviso = page.getByRole("status").filter({ hasText: "Mão de onze · Zap" });
+  const aviso = page.getByRole("status").filter({ hasText: "Onze · Zap" });
   await expect(aviso).toBeVisible();
 
   // Tira o mouse de cima do botão: o hover aumenta o botão em 4% e mudaria a medida.
@@ -403,4 +403,22 @@ test("fim de partida abre um diálogo no padrão do site, com Fechar e Ver ranki
   const faixa = page.getByRole("status").filter({ hasText: "Zap venceu 12 × 0" });
   await expect(faixa).toBeVisible();
   expect(await faixa.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe("none");
+});
+
+test("truco: pede 3, 6, 9 e 12; o toque vale o que está em disputa e depois volta a 1", async ({ page }) => {
+  await page.goto(`/campeonato/${SLUG}/partidas/demo-18`);
+  const placarZap = page.locator("span[aria-live=polite]").first();
+  const truco = page.getByRole("button", { name: /Truco! · 3 pontos/ });
+  await expect(truco).toBeVisible();
+  for (let i = 0; i < 20 && !(await page.getByRole("button", { name: /Seis! · 6 pontos/ }).isVisible()); i++) await truco.click();
+  await page.getByRole("button", { name: /Seis! · 6 pontos/ }).click();
+  await page.getByRole("button", { name: /Nove! · 9 pontos/ }).click();
+  await expect(page.getByRole("button", { name: /Doze! · 12 pontos/ })).toBeVisible();
+  await page.getByRole("button", { name: /Correr · 6 pontos/ }).click(); // volta ao valor anterior (6)
+  await expect(page.getByRole("button", { name: /Nove! · 9 pontos/ })).toBeEnabled(); // dá para pedir truco de novo
+  await page.getByRole("button", { name: "Mais 6 pontos para Zap" }).click();
+  await expect(placarZap).toHaveText("6");
+  await expect(page.getByRole("button", { name: "Mais um ponto para Zap" })).toBeVisible(); // mão volta a valer 1
+  await page.getByRole("button", { name: "Menos um ponto para Zap" }).click();
+  await expect(placarZap).toHaveText("5");
 });

@@ -21,12 +21,13 @@ describe("validateTeams", () => {
 });
 
 describe("validateFinishedScore", () => {
-  it("exige exatamente um lado com 12", () => {
+  it("exige um lado com 12 ou mais", () => {
     expect(validateFinishedScore(12, 7, 12)).toBeNull();
     expect(validateFinishedScore(3, 12, 12)).toBeNull();
-    expect(validateFinishedScore(11, 9, 12)).toMatch(/exatamente 12/);
+    expect(validateFinishedScore(11, 9, 12)).toMatch(/12 ou mais/);
+    expect(validateFinishedScore(14, 9, 12)).toBeNull();
     expect(validateFinishedScore(12, 12, 12)).toMatch(/Só um time/);
-    expect(validateFinishedScore(13, 2, 12)).toMatch(/0 a 12/);
+    expect(validateFinishedScore(25, 2, 12)).toMatch(/0 a 24/);
   });
 });
 

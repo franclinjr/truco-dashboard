@@ -17,7 +17,9 @@ function toScore(m: { score_us: number; score_them: number; status: string; winn
 function message(err: { message: string }) {
   const msg = err.message;
   if (msg.includes("match_closed")) return "A partida já foi encerrada.";
-  if (msg.includes("both_at_target")) return "Só um time pode ter 12.";
+  if (msg.includes("both_at_target")) return "Só um time pode ter 12 ou mais.";
+  // O banco ainda com a regra antiga (0–12): falta aplicar a migração 20261124000000_score_over_target.sql.
+  if (msg.includes("out_of_range")) return "O banco ainda não aceita placar acima de 12. Aplique a migração 20261124000000_score_over_target.sql no Supabase.";
   if (msg.includes("forbidden")) return "Só o organizador do campeonato pode marcar pontos.";
   return "Não deu para salvar. Tente de novo.";
 }
@@ -28,7 +30,10 @@ export async function setScoreAction(input: z.input<typeof SetScore>): Promise<R
   const p = SetScore.parse(input);
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("set_score", { p_match: p.matchId, p_us: p.us, p_them: p.them }).single();
-  if (error) return { ok: false, error: message(error) };
+  if (error) {
+    console.error("[setScore] falhou:", error.code, error.message);
+    return { ok: false, error: message(error) };
+  }
   revalidatePath(`/campeonato/${p.slug}`);
   return { ok: true, score: toScore(data as never) };
 }

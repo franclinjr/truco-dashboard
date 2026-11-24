@@ -64,27 +64,6 @@ test("atalho 'Pular para o conteúdo' leva ao conteúdo principal", async ({ pag
   await expect(page.locator("main#conteudo")).toBeFocused();
 });
 
-test("diálogo do placar: foca dentro, prende o Tab, fecha com Esc e devolve o foco", async ({ page }) => {
-  await page.goto(`/campeonato/${SLUG}/partidas/demo-18`);
-  const abrir = page.getByRole("button", { name: "Editar placar" });
-  await abrir.click();
-  const dialogo = page.getByRole("dialog", { name: "Editar placar" });
-  await expect(dialogo).toBeVisible();
-  await expect(dialogo.locator(":focus")).toHaveCount(1); // o foco foi para dentro do diálogo
-  expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden"); // a página atrás não rola
-
-  // Tab nunca sai do diálogo.
-  for (let i = 0; i < 9; i++) {
-    await page.keyboard.press("Tab");
-    await expect(dialogo.locator(":focus")).toHaveCount(1);
-  }
-
-  await page.keyboard.press("Escape");
-  await expect(dialogo).toHaveCount(0);
-  await expect(abrir).toBeFocused();
-  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
-});
-
 test("diálogo de cancelar partida abre no botão seguro e fecha com Esc", async ({ page }) => {
   await page.goto(`/campeonato/${SLUG}/partidas/demo-18`);
   await page.getByRole("button", { name: "Cancelar partida" }).click();

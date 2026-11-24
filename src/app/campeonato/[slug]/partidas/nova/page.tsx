@@ -33,15 +33,6 @@ export default async function NovaPartidaPage({ params }: { params: Promise<{ sl
           <h1 className="text-4xl font-normal tracking-tight">Registrar partida</h1>
           <p className="text-mute">Escolha quem joga em cada time. Ao vivo, você marca os pontos na manilha.</p>
         </div>
-        {live && (
-          <Link
-            href={`/campeonato/${slug}/partidas/${live.id}`}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-copas/30 bg-copas-tint px-4 py-3 font-medium text-copas-dark"
-          >
-            <span>Partida #{live.number} em andamento · {live.scoreUs} × {live.scoreThem}</span>
-            <span>Abrir →</span>
-          </Link>
-        )}
         {c.status === "encerrado" ? (
           <div className="flex flex-col gap-3 rounded-2xl bg-gold-tint p-5 text-gold-ink">
             <p className="font-medium">Este campeonato está encerrado e não aceita novas partidas.</p>
@@ -51,7 +42,7 @@ export default async function NovaPartidaPage({ params }: { params: Promise<{ sl
             </Link>
           </div>
         ) : (
-          <NovaPartidaForm slug={slug} players={c.players} teamSize={c.teamSize} targetPoints={c.targetPoints} today={today} />
+          <NovaPartidaForm slug={slug} players={c.players} teamSize={c.teamSize} targetPoints={c.targetPoints} today={today} live={live ?? null} />
         )}
       </main>
     </>
