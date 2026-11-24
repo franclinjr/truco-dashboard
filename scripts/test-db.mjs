@@ -56,6 +56,13 @@ const closed = (await db.query(`select * from set_score($1,12::smallint,9::small
 assert.equal(closed.status, "encerrada"); assert.equal(closed.winner, "us"); assert.ok(closed.finished_at);
 assert.equal((await db.query(`select count(*)::int n from score_events where match_id=$1 and kind='edicao'`, [live2.id])).rows[0].n, 1);
 
+// Placar acima do alvo: 11 + truco de 3 termina em 14 e os pontos todos contam.
+const over = (await db.query(`select * from set_score($1,14::smallint,9::smallint)`, [live2.id])).rows[0];
+assert.equal(over.status, "encerrada"); assert.equal(over.winner, "us"); assert.equal(over.score_us, 14);
+await assert.rejects(db.query(`select set_score($1,14::smallint,13::smallint)`, [live2.id]), /both_at_target/);
+await assert.rejects(db.query(`select set_score($1,25::smallint,3::smallint)`, [live2.id]), /out_of_range/);
+await db.query(`select register_match($1,'ja_jogada',$2,$3,3::smallint,15::smallint)`, [c.id, us, them]);
+
 // Cancelar partida em andamento: sai da lista pública e das consultas, sem violar a constraint de vencedor.
 const live3 = (await db.query(`select * from register_match($1,'ao_vivo',$2,$3)`, [c.id, us, them])).rows[0];
 const before = (await db.query(`select public_championship($1) j`, [c.share_token])).rows[0].j.matches.length;
